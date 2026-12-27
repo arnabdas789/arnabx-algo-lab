@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>ArnabX Algo Lab | CS & Sorting Visualizer</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+    body{background:#050811;color:#f8fafc;padding:1.5rem;max-width:1150px;margin:auto}
+    header{margin-bottom:1.5rem;border-bottom:1px solid #1e293b;padding-bottom:1rem}
+    h1{color:#f43f5e;font-size:1.8rem} p{color:#94a3b8;font-size:0.9rem;margin-top:0.3rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+    .card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:1.3rem}
+    h2{color:#38bdf8;font-size:1.1rem;margin-bottom:0.6rem}
+    .bars{display:flex;align-items:flex-end;gap:4px;height:140px;background:#050811;padding:10px;border-radius:8px;margin:0.8rem 0;border:1px solid #1e293b}
+    .bar{flex:1;background:linear-gradient(180deg,#f43f5e,#fb7185);border-radius:4px 4px 0 0;transition:height 0.12s}
+    input,select,button{width:100%;padding:0.65rem;margin-top:0.5rem;border-radius:8px;border:1px solid #334155;background:#050811;color:#fff;font-size:0.88rem}
+    button{background:#e11d48;border:none;font-weight:bold;cursor:pointer}
+    .out{margin-top:0.8rem;padding:0.75rem;background:#050811;border-radius:8px;font-size:0.84rem;color:#fda4af;border:1px solid #1e293b;line-height:1.5}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧮 ArnabX Algo Lab</h1>
+    <p>Animated Sorting Visualizer · Binary Search Step Tracer · Big-O Complexity Bench</p>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h2>📊 Live Sorting Visualizer</h2>
+      <div class="bars" id="barsBox"></div>
+      <select id="algoSel"><option value="bubble">Bubble Sort · O(n²)</option><option value="select">Selection Sort · O(n²)</option></select>
+      <button onclick="resetBars()">Shuffle Array</button>
+      <button onclick="startSort()" style="background:#0284c7">Animate Sort ▶</button>
+    </div>
+    <div class="card">
+      <h2>🔍 Binary Search Tracer</h2>
+      <input id="bsTarget" type="number" value="42" placeholder="Target in [5, 12, 19, 27, 33, 42, 58, 71, 89]">
+      <button onclick="runBS()">Trace Steps</button>
+      <div class="out" id="bsOut"></div>
+    </div>
+    <div class="card">
+      <h2>⚡ Big-O Operations Estimator</h2>
+      <input id="nIn" type="number" value="1000" oninput="calcBigO()" placeholder="Input size N">
+      <div class="out" id="bigOut"></div>
+    </div>
+  </div>
+  <script>
+    let arr = [];
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function resetBars(){
+      arr = Array.from({length:18}, () => Math.floor(Math.random()*90)+15);
+      drawBars();
+    }
+    function drawBars(hi=-1){
+      barsBox.innerHTML = arr.map((v,i)=>`<div class="bar" style="height:${v}%;${i===hi?'background:#38bdf8':''}"></div>`).join('');
+    }
+    async function startSort(){
+      if(algoSel.value === 'bubble'){
+        for(let i=0;i<arr.length;i++){
+          for(let j=0;j<arr.length-i-1;j++){
+            if(arr[j]>arr[j+1]){ [arr[j],arr[j+1]]=[arr[j+1],arr[j]]; drawBars(j+1); await sleep(40); }
+          }
+        }
+      } else {
+        for(let i=0;i<arr.length;i++){
+          let m=i;
+          for(let j=i+1;j<arr.length;j++) if(arr[j]<arr[m]) m=j;
+          [arr[i],arr[m]]=[arr[m],arr[i]]; drawBars(i); await sleep(60);
+        }
+      }
+      drawBars();
+    }
+    function runBS(){
+      const data = [5, 12, 19, 27, 33, 42, 58, 71, 89], t = +bsTarget.value;
+      let l = 0, r = data.length - 1, steps = [];
+      while(l <= r){
+        const m = Math.floor((l + r) / 2);
+        steps.push(`Step ${steps.length+1}: low=${l}, high=${r} → mid=${m} (val=${data[m]})`);
+        if(data[m] === t){ steps.push(`✅ Found ${t} at index ${m}!`); bsOut.innerHTML = steps.join('<br>'); return; }
+        data[m] < t ? l = m + 1 : r = m - 1;
+      }
+      steps.push(`❌ ${t} not in sorted array.`); bsOut.innerHTML = steps.join('<br>');
+    }
+    function calcBigO(){
+      const n = Math.max(1, +nIn.value || 100);
+      bigOut.innerHTML = `For <b>N = ${n.toLocaleString()}</b>:<br>• <b>O(1):</b> 1 op<br>• <b>O(log n):</b> ~${Math.ceil(Math.log2(n))} ops<br>• <b>O(n):</b> ${n.toLocaleString()} ops<br>• <b>O(n log n):</b> ~${Math.round(n*Math.log2(n)).toLocaleString()} ops<br>• <b>O(n²):</b> ${(n*n).toLocaleString()} ops`;
+    }
+    resetBars(); runBS(); calcBigO();
+  </script>
+</body>
+</html>
